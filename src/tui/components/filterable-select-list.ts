@@ -1,7 +1,6 @@
 import type { Component } from "@mariozechner/pi-tui";
 import {
   Input,
-  getEditorKeybindings,
   matchesKey,
   type SelectItem,
   SelectList,
@@ -110,8 +109,7 @@ export class FilterableSelectList implements Component {
     }
 
     // Escape: clear filter or cancel
-    const kb = getEditorKeybindings();
-    if (kb.matches(keyData, "selectCancel")) {
+    if (matchesKey(keyData, "escape") || keyData === "\u0003") {
       if (this.filterText) {
         this.filterText = "";
         this.input.setValue("");
