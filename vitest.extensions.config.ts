@@ -1,4 +1,5 @@
-import { channelTestExclude } from "./vitest.channel-paths.mjs";
+import { BUNDLED_PLUGIN_TEST_GLOB } from "./vitest.bundled-plugin-paths.ts";
+import { extensionExcludedChannelTestGlobs } from "./vitest.channel-paths.mjs";
 import { loadPatternListFromEnv } from "./vitest.pattern-file.ts";
 import { createScopedVitestConfig } from "./vitest.scoped-config.ts";
 
@@ -11,15 +12,14 @@ export function loadIncludePatternsFromEnv(
 export function createExtensionsVitestConfig(
   env: Record<string, string | undefined> = process.env,
 ) {
-  return createScopedVitestConfig(loadIncludePatternsFromEnv(env) ?? ["extensions/**/*.test.ts"], {
+  return createScopedVitestConfig(loadIncludePatternsFromEnv(env) ?? [BUNDLED_PLUGIN_TEST_GLOB], {
     dir: "extensions",
     env,
-    pool: "forks",
     passWithNoTests: true,
-    // Channel implementations live under extensions/ but are tested by
-    // vitest.channels.config.ts (pnpm test:channels) which provides
-    // the heavier mock scaffolding they need.
-    exclude: channelTestExclude.filter((pattern) => pattern.startsWith("extensions/")),
+    setupFiles: ["test/setup.extensions.ts"],
+    // Some bundled plugins still run on the channel surface; keep those roots
+    // out of the shared extensions lane.
+    exclude: extensionExcludedChannelTestGlobs,
   });
 }
 
